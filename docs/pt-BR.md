@@ -8,7 +8,7 @@ O programa lê arquivos `.py`, pastas de código-fonte e pacotes `.whl`. A anál
 
 ## Teste rápido
 
-Em um ambiente virtual com Python 3.11 ou mais recente, execute os comandos abaixo.
+Você pode [baixar o pacote da versão mais recente](https://github.com/p67773268-bit/callrift/releases/latest) ou clonar o repositório para experimentar os exemplos. Use um ambiente virtual com Python 3.11 ou mais recente.
 
 ```sh
 git clone https://github.com/p67773268-bit/callrift.git

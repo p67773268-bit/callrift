@@ -27,7 +27,7 @@ mypy src
 python -m callrift examples/before examples/after --consumer examples/consumer --fail-on never
 ```
 
-The test suite runs offline after installation. The optional [HTTPX case](docs/httpx-starlette.md) has a separate command because its first run downloads four pinned wheels. CI checks the installed distribution and runs the example Action too.
+The test suite runs offline after installation. The optional [HTTPX case](docs/httpx-starlette.md) has a separate command because its first run downloads four pinned wheels. CI checks the installed distribution and runs the example Action too. On pushes to main and pull requests, the baseline Action also compares the public `callrift.compare` signature against the proposed version.
 
 ## Make a focused change
 

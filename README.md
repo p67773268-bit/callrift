@@ -24,7 +24,7 @@ Holding the HTTPX versions fixed and switching the consumer to Starlette 0.37.2 
 
 ## Try it in a minute
 
-Use Python 3.11 or newer. Run these commands in a virtual environment.
+Use Python 3.11 or newer. [Download the wheel](https://github.com/p67773268-bit/callrift/releases/latest) for the CLI, or clone the repository to try the examples. Run these commands in a virtual environment.
 
 ```sh
 git clone https://github.com/p67773268-bit/callrift.git
