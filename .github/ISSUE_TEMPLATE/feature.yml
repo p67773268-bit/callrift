@@ -1,0 +1,19 @@
+name: Feature proposal
+description: Describe a release or review task Callrift could support
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to check?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Small input and the output you would like to see
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Limitations or trade-offs to consider

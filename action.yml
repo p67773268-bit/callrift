@@ -1,0 +1,45 @@
+name: Callrift
+description: Compare Python call signatures and summarize affected consumer code
+author: Callrift contributors
+branding:
+  icon: git-pull-request
+  color: green
+inputs:
+  before:
+    description: Path to baseline Python sources or wheel
+    required: true
+  after:
+    description: Path to candidate Python sources or wheel
+    required: true
+  consumer:
+    description: Optional path to downstream Python sources or wheel
+    default: ''
+  scope:
+    description: Glob for public names
+    default: '*'
+  fail-on:
+    description: Choose breaking, review, affected or never
+    default: breaking
+runs:
+  using: composite
+  steps:
+    - name: Compare Python signatures
+      shell: bash
+      env:
+        BASELINE: ${{ inputs.before }}
+        CANDIDATE: ${{ inputs.after }}
+        CONSUMER: ${{ inputs.consumer }}
+        SCOPE: ${{ inputs.scope }}
+        POLICY: ${{ inputs.fail-on }}
+      run: |
+        python -I -S - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+        import os
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(os.environ["GITHUB_ACTION_PATH"]) / "src"))
+        from callrift.cli import main
+        args = ["--format=markdown", "--scope=" + os.environ["SCOPE"], "--fail-on=" + os.environ["POLICY"]]
+        if os.environ["CONSUMER"]:
+            args.append("--consumer=" + os.environ["CONSUMER"])
+        raise SystemExit(main([*args, "--", os.environ["BASELINE"], os.environ["CANDIDATE"]]))
+        PY

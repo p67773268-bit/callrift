@@ -1,0 +1,84 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13', '3.14', '3.15']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install "pytest>=8" "pytest-cov>=5"
+      - run: python -m pytest --cov=callrift --cov-fail-under=90
+      - uses: ./
+        with:
+          before: examples/before
+          after: examples/after
+          consumer: examples/consumer
+          fail-on: never
+
+  distribution:
+    name: Lint, types and distribution
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python -m pip install "ruff==0.17.7" "mypy==2.4.1" build twine
+      - run: ruff check . && ruff format --check . && mypy src
+      - run: python -m build && python -m twine check --strict dist/*
+      - name: Exercise the installed wheel with no dependencies
+        run: |
+          python -m pip install --no-deps dist/*.whl
+          callrift examples/before examples/after --consumer examples/consumer --fail-on never --format html -o demo.html
+          callrift dist/*.whl dist/*.whl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: callrift-distribution
+          path: |
+            dist/*
+            demo.html
+
+  case-study:
+    name: HTTPX and Starlette
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: PYTHONPATH=src python scripts/reproduce.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: httpx-starlette-reports
+          path: |
+            reports/*.html
+            reports/*.json

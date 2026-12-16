@@ -1,0 +1,40 @@
+name: Incorrect or missing finding
+description: Help reproduce a false positive or a missed incompatibility
+title: "[Analysis] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and Portuguese are welcome. Please replace private code with a small example.
+        For sensitive reports please read [SECURITY.md](https://github.com/p67773268-bit/callrift/blob/main/SECURITY.md).
+  - type: textarea
+    id: baseline
+    attributes:
+      label: Baseline declaration
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: candidate
+    attributes:
+      label: Candidate declaration
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: call
+    attributes:
+      label: Consumer import and call, if relevant
+      render: python
+  - type: textarea
+    id: result
+    attributes:
+      label: Command, expected result and actual result
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Python and Callrift versions
+    validations:
+      required: true

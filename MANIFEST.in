@@ -1,0 +1,5 @@
+include CHANGELOG.md CONTRIBUTING.md SECURITY.md
+include action.yml
+recursive-include examples *.py
+recursive-include docs *.md *.png
+recursive-include scripts *.py
