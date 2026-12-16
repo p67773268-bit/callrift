@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from . import InputError, __version__, compare
 from .render import render
@@ -39,25 +40,32 @@ def parser() -> argparse.ArgumentParser:
     return cli
 
 
+def _write(path: Path, text: str) -> None:
+    """Replace a report atomically, without following links into input files."""
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise InputError("output must be a regular file")
+    with NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as out:
+        temp = Path(out.name)
+        try:
+            out.write(text)
+            out.close()
+            temp.replace(path)
+        finally:
+            temp.unlink(missing_ok=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     cli = parser()
     args = cli.parse_args(argv)
     if args.fail_on == "affected" and not args.consumer:
         cli.error("--fail-on affected requires --consumer")
     try:
-        if (
-            args.output
-            and args.output.exists()
-            and any(
-                p and p.exists() and args.output.samefile(p)
-                for p in (args.before, args.after, args.consumer)
-            )
-        ):
-            raise InputError("output would overwrite an input")
+        if args.output and args.output.exists() and args.output.suffix.lower() in {".py", ".whl"}:
+            raise InputError("output would overwrite an input or source file")
         report = compare(args.before, args.after, consumer=args.consumer, scope=args.scope)
         text = render(report, args.format)
         if args.output:
-            args.output.write_text(text.rstrip() + "\n", encoding="utf-8")
+            _write(args.output, text.rstrip() + "\n")
         else:
             print(text.rstrip())
         return int(report.fails(args.fail_on))

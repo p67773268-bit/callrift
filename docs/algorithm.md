@@ -50,7 +50,7 @@ def send(target, **options): ...
 | `findings` | At most one primary finding per baseline name, with affected names first |
 | `notes` | Static resolution limitations encountered during inspection |
 
-Each finding has `symbol`, `level`, `code`, `reason`, `example`, `before`, `after`, `defined_before`, `defined_after` and `sites`. The candidate signature and location may be null. Sites contain `location`, `call` and `reason`. Paths are relative to the analyzed input and line numbers start at one. A method name denotes the bound call on an instance unless it is a class or static method. Ellipses stand for omitted values.
+Each finding has `symbol`, `level`, `code`, `reason`, `example`, `before`, `after`, `defined_before`, `defined_after` and `sites`. The candidate signature and location may be null. Sites contain `location`, `call`, `reason` and `level`. A single swap can reject mixed calls while silently reordering fully positional calls. Each site carries its own severity. Paths are relative to the analyzed input and line numbers start at one. A method name denotes the bound call on an instance unless it is a class or static method. Ellipses stand for omitted values.
 
 | Code | Interpretation |
 | --- | --- |

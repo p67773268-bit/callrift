@@ -21,6 +21,7 @@ class Site:
     location: str
     call: str
     reason: str
+    level: Level
 
 
 @dataclass(frozen=True)
@@ -110,25 +111,32 @@ def _diff(old: Endpoint, new: Endpoint | None, opaque: bool) -> tuple[Level, str
 
 
 def _sites(
-    name: str, uses: list[Usage], old: Endpoint, new: Endpoint | None, code: str, reason: str
+    name: str,
+    uses: list[Usage],
+    old: Endpoint,
+    new: Endpoint | None,
+    code: str,
+    reason: str,
+    level: Level,
 ) -> tuple[Site, ...]:
+    if code == "unresolved":
+        return ()
     sites = []
     for use in uses:
+        # The caller already filters out unbound and unpacked shapes.
         call = use.call
-        if call is None or old.signature.reject(call):
-            continue
-        detail = reason
+        assert call is not None
+        detail, severity = reason, level
         if code in {"rejected", "rebound"} and new is not None:
-            mismatch = (
-                new.signature.reject(call)
-                if code == "rejected"
-                else rebound(old.signature, new.signature, call)
-            )
-            if not mismatch:
+            if error := new.signature.reject(call):
+                detail, severity = error, "breaking"
+            elif movement := rebound(old.signature, new.signature, call):
+                # A parameter swap can reject a mixed call and silently
+                # redirect a fully positional call to the same function.
+                detail, severity = movement, "review"
+            else:
                 continue
-            detail = mismatch
-        if code != "unresolved":
-            sites.append(Site(use.location, call.render(name), detail))
+        sites.append(Site(use.location, call.render(name), detail, severity))
     return tuple(sites)
 
 
@@ -162,7 +170,7 @@ def compare(
         diff = _diff(old, new, name in current.opaque)
         if diff:
             level, code, reason, example = diff
-            sites = _sites(name, grouped[name], old, new, code, reason)
+            sites = _sites(name, grouped[name], old, new, code, reason, level)
             findings.append(
                 Finding(
                     name,

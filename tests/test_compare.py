@@ -197,3 +197,26 @@ def g(): pass
 def test_empty_scope_fails(tmp_path):
     with pytest.raises(InputError, match="baseline"):
         package(tmp_path, "def f(): pass", "", "", scope="pkg.unknown")
+
+
+def test_swap_can_break_one_call_and_silently_move_another(tmp_path):
+    report = package(
+        tmp_path,
+        "def route(origin, destination): pass",
+        "def route(destination, origin): pass",
+        "from pkg import route\nroute(1, 2)\nroute(1, destination=2)\nroute(origin=1, destination=2)",
+    )
+    (finding,) = report.findings
+    assert report.affected == 2
+    assert finding.code == "rejected"
+    assert [(s.location, s.level) for s in finding.sites] == [
+        ("client.py:2", "review"),
+        ("client.py:3", "breaking"),
+    ]
+    assert "moves" in finding.sites[0].reason
+
+
+def test_unresolved_candidate_is_not_counted_as_confirmed_impact(tmp_path):
+    report = package(tmp_path, "def f(): pass", "@wrapper\ndef f(): pass", "import pkg\npkg.f()")
+    assert not report.fails("affected")
+    assert report.fails("review")

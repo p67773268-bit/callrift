@@ -101,3 +101,10 @@ def test_no_consumer_and_no_findings():
     assert "No incompatibilities" in render(report, "html")
     assert "No incompatibilities" in render(report)
     assert 'class="affected"' in render(report, "html")
+
+
+def test_output_cannot_overwrite_source_in_directory(tmp_path):
+    path = tmp_path / "api.py"
+    path.write_text("def f(): pass")
+    assert main([str(tmp_path), str(tmp_path), "-o", str(path)]) == 2
+    assert path.read_text() == "def f(): pass"

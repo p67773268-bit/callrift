@@ -15,10 +15,10 @@ def _safe(s: str) -> str:
 
 
 def _summary(r: Report) -> str:
-    return (
-        f"{r.analyzed} analyzed · {r.breaking} breaking · "
-        f"{len(r.findings) - r.breaking} for review · {r.affected} affected calls"
+    counts = (
+        f"{r.analyzed} analyzed · {r.breaking} breaking · {len(r.findings) - r.breaking} for review"
     )
+    return counts if r.consumer is None else f"{counts} · {r.affected} affected calls"
 
 
 def _coverage(r: Report) -> str:
@@ -54,7 +54,9 @@ def _plain(r: Report, markdown: bool) -> str:
             ]
         )
         for site in f.sites:
-            lines.append(f"- {code(site.location)} · {code(site.call)} · {code(site.reason)}")
+            lines.append(
+                f"- {site.level.title()} · {code(site.location)} · {code(site.call)} · {code(site.reason)}"
+            )
     if not r.findings:
         lines.extend(["", "No incompatibilities found in the analyzed signatures."])
     if r.notes:
@@ -72,7 +74,7 @@ def _plain(r: Report, markdown: bool) -> str:
 def _card(f: Finding) -> str:
     h = escape
     sites = "".join(
-        f"<li><strong>{h(_safe(s.location))}</strong> <code>{h(s.call)}</code>"
+        f"<li><strong>{'Review · ' if s.level != f.level else ''}{h(_safe(s.location))}</strong> <code>{h(s.call)}</code>"
         f"<span>{h(s.reason)}</span></li>"
         for s in f.sites
     )
