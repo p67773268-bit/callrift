@@ -19,3 +19,9 @@ callrift examples/before examples/after --consumer examples/consumer --fail-on n
 callrift dist/*.whl dist/*.whl
 (cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS)
 ```
+
+## Promote the tested packages
+
+The [manual release workflow](../.github/workflows/release.yml) uploads the packages produced by Checks. It reads release notes from `.github/releases/vX.Y.Z.md` on the same commit. Prepare those notes before merging the version update. Once the push run on `main` succeeds, tag that same commit, push the tag and choose **Actions → Release tested packages → Run workflow** on `main`. Supply the numeric Checks run ID and existing tag.
+
+The workflow requires an exact commit match and a successful push run, and reads only the named distribution and case-study artifacts. It creates the GitHub release with those files and checksums. It never publishes to PyPI. Verify the downloaded files with `sha256sum --check SHA256SUMS`.

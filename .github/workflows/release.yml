@@ -1,0 +1,79 @@
+name: Release tested packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Checks run on this main commit
+        required: true
+        type: string
+      tag:
+        description: Existing version tag on this commit, for example v0.1.0
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - name: Verify the run, commit and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" |
+            jq -e --arg sha "$GITHUB_SHA" '
+              .path == ".github/workflows/checks.yml" and
+              .head_branch == "main" and .event == "push" and
+              .head_sha == $sha and .conclusion == "success"'
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+
+      - name: Fetch the two tested artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$RUN_ID" --name callrift-distribution --dir packages
+          gh run download "$RUN_ID" --name httpx-starlette-reports --dir reports
+          mkdir release
+          shopt -s globstar
+          cp packages/**/"callrift-${TAG#v}-py3-none-any.whl" release/
+          cp packages/**/"callrift-${TAG#v}.tar.gz" release/
+          cp reports/**/starlette-0.36.3.html release/httpx-starlette.html
+          (cd release && sha256sum *.whl *.tar.gz *.html > SHA256SUMS && sha256sum --check SHA256SUMS)
+
+      - name: Publish the reviewed release notes and artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GH_REPO/contents/.github/releases/$TAG.md?ref=$GITHUB_SHA" > notes.md
+          printf '\n[Checks for the release commit](https://github.com/%s/actions/runs/%s)\n' "$GH_REPO" "$RUN_ID" >> notes.md
+          gh release create "$TAG" --verify-tag --notes-file notes.md \
+            --title "Callrift ${TAG#v} · Python API compatibility checks" release/*
+
+      - name: Verify published downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --dir verified
+          cmp release/SHA256SUMS verified/SHA256SUMS
+          (cd verified && sha256sum --check SHA256SUMS)
