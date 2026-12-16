@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Callrift · {{before}} → {{after}}</title>
+<style>
+:root{--ink:#192b36;--muted:#526573;--line:#dae3e6;--teal:#006a60;--mint:#70ecd0;--red:#ad332b;--ochre:#895407;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f7f8;font:15px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:#102934;color:white;padding:22px 0 88px}
+.wrap{max-width:1040px;width:91%;margin:auto}
+.bar,.brand,.title,.tools,.filters,.compare,.example{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:22px;letter-spacing:-1px;font-weight:750;gap:9px}
+.bar,.tools{justify-content:space-between}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4.8vw,43px);letter-spacing:-.05em;line-height:1.2;margin:28px 0 13px;font-weight:650}
+.compare{font:14px/1.5 var(--mono);color:#e0f7f4;gap:10px}
+.compare b{color:var(--mint);font-size:22px;line-height:1}
+header p:not(:empty){margin-top:14px;color:#c9dbde;font-size:13px}
+header p strong{font-weight:550;color:#fff}
+button,input{font:inherit;border:1px solid var(--line);border-radius:7px;color:inherit;background:white;padding:8px 13px}
+button,summary{cursor:pointer}
+button:hover{background:#e5eff0}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #1f9990;outline-offset:3px}
+#print{background:transparent;border-color:#547079;color:white;font-size:13px;display:flex;align-items:center;gap:8px}
+#print:hover{background:#234753}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);background:white;border:1px solid var(--line);box-shadow:0 4px 14px #14283308;border-radius:14px;padding:22px 0;margin:-59px 0 36px}
+.metrics div{padding:0 14%;line-height:1.3;border-right:1px solid var(--line)}
+.metrics div:last-child{border:none}
+.metrics span{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:13px;font-weight:550}
+.metrics span:before,.tag:before{content:"";display:inline-block;background:var(--dot,#617891);border-radius:50%;width:8px;height:8px;flex-shrink:0}
+.metrics b{display:block;font-size:32px;letter-spacing:-1.5px;margin-top:6px;font-weight:650;font-variant-numeric:tabular-nums}
+.breaking{--dot:#de5042;--color:var(--red);--tint:#ffebe7}
+.review{--dot:#de941a;--color:var(--ochre);--tint:#fff1ce}
+.affected{--dot:#008c7a}
+h2{font-size:22px;letter-spacing:-.7px;font-weight:650}
+h2 span{font-weight:450;font-size:15px;color:var(--muted);letter-spacing:0;margin-left:6px}
+.tools{margin:14px 0 18px;gap:10px;font-size:14px}
+.filters{gap:5px}
+.filters button{border-color:transparent;background:transparent;padding:7px 13px;color:var(--muted);font-weight:550}
+.filters button:hover{background:#e2ebed}
+.filters button[aria-pressed=true]{background:#183842;color:white}
+input{padding:8px 13px;width:240px;max-width:100%}
+article,.notes,#empty{border:1px solid var(--line);border-radius:12px;background:white;margin-bottom:15px;padding:22px 24px 18px}
+.title{gap:11px}
+.tag,.rule,.example span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700}
+.tag{display:inline-flex;align-items:center;gap:6px;color:var(--color);background:var(--tint);padding:4px 9px;border-radius:5px}
+.tag:before{height:7px;width:7px}
+.rule{margin-left:auto;color:var(--muted);font-family:var(--mono)}
+h3{font:650 17px/1.4 var(--mono);letter-spacing:-.6px}
+article p{margin:13px 0 10px}
+.example{padding:13px 16px;gap:14px;border-radius:7px;background:#f2f6f7}
+.example span,small{color:var(--muted)}
+code{font:14px/1.6 var(--mono);color:#144751}
+.sites{padding:0;margin:12px 0 0;list-style:none;font-size:13px}
+.sites li{padding:9px 13px;color:var(--teal);border-left:3px solid #28ac99;background:#f0fbf8}
+.sites li+li{margin-top:6px}
+.sites code{display:block;font-size:13px}
+.sites span{color:#365851}
+summary{color:var(--muted);font-size:13px;font-weight:600}
+summary:hover{color:var(--teal)}
+details{margin-top:15px}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 3px}
+.diff div{padding:13px 15px;border:1px solid var(--line);border-radius:7px}
+.diff code{display:block;margin-top:6px;font-size:13px}
+.notes,.notes summary,footer,#empty{font-size:14px;color:var(--muted)}
+footer{padding:10px 0 40px}
+footer span{display:block;margin:6px 0;font-family:var(--mono);font-size:12px}
+@media(max-width:680px){
+  .metrics{grid-template-columns:1fr 1fr;gap:19px 0;padding:17px 0;margin-bottom:23px}
+  .metrics b{font-size:26px}.metrics div:nth-child(even){border:0}.metrics div{padding:0 10%}
+  article{padding:16px}.rule{display:none}.title{gap:8px}
+  .compare{font-size:12px}.compare span{max-width:100%}
+  .filters{gap:0}.filters button{padding:7px 9px;font-size:13px}
+  input{width:100%}.example{gap:3px;flex-direction:column;align-items:start;padding:10px 12px}
+  .diff{grid-template-columns:1fr}.brand{font-size:19px}
+}
+@media print{
+  body{background:white}header{color:black;background:white;padding-bottom:14px}
+  header *, .compare span, header p strong{color:black!important}
+  .metrics{margin:0 0 24px}article{break-inside:avoid}
+  #print,.tools{display:none}details>summary{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+  <div class="bar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path stroke="#70ecd0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M13 5 3 18l10 13M23 5l10 13-10 13"/>
+        <path stroke="white" stroke-width="4" stroke-linecap="round" d="m21 12-6 12"/>
+      </svg>Callrift
+    </div>
+    <button id="print"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6z"/></svg>Print report</button>
+  </div>
+  <h1>API compatibility</h1>
+  <div class="compare"><span>{{before}}</span><b>→</b><span>{{after}}</span></div>
+  <p>{{consumer}}</p>
+</div>
+</header>
+<main class="wrap">
+  <section class="metrics" aria-label="Summary">
+    <div><span>Signatures</span><b>{{analyzed}}</b></div>
+    <div class="breaking"><span>Breaking</span><b>{{breaking}}</b></div>
+    <div class="review"><span>For review</span><b>{{review}}</b></div>
+    <div class="affected"><span>Affected calls</span><b>{{affected}}</b></div>
+  </section>
+  <h2>Changes <span aria-live="polite" id="count">{{count}}</span></h2>
+  <div class="tools">
+    <div class="filters" role="group" aria-label="Filter changes">
+      <button data-kind="all" aria-pressed="true">All</button>
+      <button data-kind="breaking" aria-pressed="false">Breaking</button>
+      <button data-kind="review" aria-pressed="false">Review</button>
+      <button data-kind="affected" aria-pressed="false">Affected</button>
+    </div>
+    <input type="search" placeholder="Search symbols or files" aria-label="Search symbols or files">
+  </div>
+  {{cards}}
+  <p id="empty" hidden>{{empty}}</p>
+  {{notes}}
+  <footer>Static analysis only. Dynamic calls and runtime behavior require separate tests.
+    <span>Scope · {{scope}}</span>
+  </footer>
+</main>
+<script>
+const cards = Array.from(document.querySelectorAll("article"));
+const buttons = document.querySelectorAll("[data-kind]");
+const input = document.querySelector("input");
+let kind = "all";
+function filter() {
+  const query = input.value.trim().toLowerCase();
+  let shown = 0;
+  for (const card of cards) {
+    const matches = kind === "all" || card.classList.contains(kind) ||
+      (kind === "affected" && Number(card.dataset.sites) > 0);
+    card.hidden = !matches || !card.textContent.toLowerCase().includes(query);
+    if (!card.hidden) shown++;
+  }
+  document.getElementById("empty").hidden = Boolean(shown);
+  document.getElementById("count").textContent = shown === cards.length ? shown : shown + " of " + cards.length;
+}
+for (const button of buttons) button.addEventListener("click", () => {
+  kind = button.dataset.kind;
+  for (const tab of buttons) tab.setAttribute("aria-pressed", String(tab === button));
+  filter();
+});
+input.addEventListener("input", filter);
+document.getElementById("print").addEventListener("click", () => window.print());
+let collapsed = [];
+window.addEventListener("beforeprint", () => {
+  collapsed = Array.from(document.querySelectorAll("details:not([open])"));
+  collapsed.forEach(el => el.open = true);
+});
+window.addEventListener("afterprint", () => collapsed.forEach(el => el.open = false));
+filter();
+</script>
+</body>
+</html>
